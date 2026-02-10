@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SWP Calculator – FinTrust Creations</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;font-family:Arial}
+.app{max-width:520px;margin:auto;padding:18px}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.input{width:100%;height:44px;margin-bottom:12px;font-size:16px;padding:10px;border-radius:8px;border:1px solid #ddd}
+.calc-btn{width:100%;height:46px;border:none;border-radius:10px;font-size:16px;font-weight:700;margin-top:6px;color:#fff;background:#0a8f6a}
+.reset-btn{background:#777}
+.result{display:none;margin-top:18px;background:#e7f7f2;padding:14px;border-radius:12px}
+
+.table-header,.table-row{
+  display:grid;
+  grid-template-columns:1fr 1.8fr 1.6fr;
+  padding:8px 10px
+}
+.table-header{background:#0a8f6a;color:#fff;font-weight:700}
+.table-row{border-bottom:1px solid #ddd}
+
+.share-btn{display:none;width:100%;height:44px;border:none;border-radius:10px;color:#fff;font-weight:700;margin-top:10px}
+.whatsapp{background:#25D366}
+.email{background:#1976D2}
+.footer{text-align:center;font-size:12px;color:#777;margin-top:28px}
+</style>
+</head>
+
+<body>
+<div class="app">
+<div class="card">
+
+<h2 style="text-align:center">Systematic Withdrawal Plan (SWP)</h2>
+
+<input id="corpus" class="input" type="number" placeholder="Initial Investment (₹)">
+<input id="withdrawal" class="input" type="number" placeholder="Monthly Withdrawal (₹)">
+<input id="returnRate" class="input" type="number" placeholder="Expected Annual Return (%)">
+<input id="years" class="input" type="number" placeholder="Withdrawal Period (Years)">
+
+<button class="calc-btn" onclick="calculateSWP()">Calculate SWP</button>
+<button class="calc-btn reset-btn" onclick="resetSWP()">Replace / Reset</button>
+
+<div id="result" class="result">
+
+<p><strong>Total Withdrawn:</strong> ₹ <span id="totalWithdrawn"></span></p>
+<p><strong>Remaining Corpus:</strong> ₹ <span id="remainingCorpus"></span></p>
+
+<div class="table-header">
+  <span>Year</span>
+  <span>Total Withdrawn Till Date</span>
+  <span>Corpus at Year End</span>
+</div>
+<div id="yearTable"></div>
+
+<button id="waBtn" class="share-btn whatsapp" onclick="shareWhatsApp()">📤 Share on WhatsApp</button>
+<button id="mailBtn" class="share-btn email" onclick="shareEmail()">📧 Share via Email</button>
+
+</div>
+</div>
+
+<div class="footer">© FinTrust MF Distribution</div>
+</div>
+
+<script>
+const corpusInput = document.getElementById("corpus");
+const withdrawalInput = document.getElementById("withdrawal");
+const returnRateInput = document.getElementById("returnRate");
+const yearsInput = document.getElementById("years");
+
+const yearTable = document.getElementById("yearTable");
+const totalWithdrawnSpan = document.getElementById("totalWithdrawn");
+const remainingCorpusSpan = document.getElementById("remainingCorpus");
+const result = document.getElementById("result");
+const waBtn = document.getElementById("waBtn");
+const mailBtn = document.getElementById("mailBtn");
+
+let shareText = "";
+
+function rs(v){
+  return "Rs. " + Math.round(v).toLocaleString("en-IN");
+}
+
+function calculateSWP(){
+  let corpus = +corpusInput.value;
+  let monthlyWithdrawal = +withdrawalInput.value;
+  let rate = +returnRateInput.value / 100 / 12;
+  let years = +yearsInput.value;
+
+  if(!corpus || !monthlyWithdrawal || !rate || !years){
+    alert("Please fill all fields");
+    return;
+  }
+
+  let originalCorpus = corpus;
+  let cumulativeWithdrawn = 0;
+  let html = "";
+  let txt = "";
+
+  for(let y=1; y<=years; y++){
+    for(let m=1; m<=12; m++){
+      if(corpus <= 0) break;
+      corpus = corpus * (1 + rate);
+      corpus -= monthlyWithdrawal;
+      cumulativeWithdrawn += monthlyWithdrawal;
+    }
+
+    html += `
+    <div class="table-row">
+      <span>${y}</span>
+      <span>${rs(cumulativeWithdrawn)}</span>
+      <span>${rs(Math.max(corpus,0))}</span>
+    </div>`;
+
+    txt += `Year ${y}
+Total Withdrawn: ${rs(cumulativeWithdrawn)}
+Corpus Balance: ${rs(Math.max(corpus,0))}
+
+`;
+  }
+
+  yearTable.innerHTML = html;
+  totalWithdrawnSpan.innerText = cumulativeWithdrawn.toLocaleString("en-IN");
+  remainingCorpusSpan.innerText = Math.max(corpus,0).toLocaleString("en-IN");
+  result.style.display = "block";
+
+  shareText =
+`📊 Systematic Withdrawal Plan (SWP)
+
+Initial Corpus: ${rs(originalCorpus)}
+Monthly Withdrawal: ${rs(monthlyWithdrawal)}
+Period: ${years} Years
+
+Total Withdrawn: ${rs(cumulativeWithdrawn)}
+Remaining Corpus: ${rs(Math.max(corpus,0))}
+
+Year-wise Summary:
+${txt}
+FinTrust MF Distribution`;
+
+  waBtn.style.display = mailBtn.style.display = "block";
+}
+
+function resetSWP(){
+  corpusInput.value="";
+  withdrawalInput.value="";
+  returnRateInput.value="";
+  yearsInput.value="";
+  result.style.display="none";
+  yearTable.innerHTML="";
+  waBtn.style.display = mailBtn.style.display = "none";
+}
+
+function shareWhatsApp(){
+  window.open("https://wa.me/?text="+encodeURIComponent(shareText));
+}
+function shareEmail(){
+  location.href="mailto:fintrustcreations@gmail.com?subject=SWP Result&body="+encodeURIComponent(shareText);
+}
+</script>
+
+<!-- BACK BUTTON - LEFT ARROW (Same style as scroll top) -->
+<style>
+#backBtn {
+  position: fixed;
+  left: 20px;
+  bottom: 25px;
+  width: 55px;
+  height: 55px;
+  background-color: #f2f2f2;  /* off-white */
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+#backBtn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #000000;      /* BLACK arrow */
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Hover effect */
+#backBtn:hover {
+  background-color: #e6e6e6;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+}
+</style>
+
+<a href="https://rethna1.github.io/fintrust149/" id="backBtn" title="Back">
+  <svg viewBox="0 0 24 24">
+    <!-- LEFT POINTING ARROW (same style as scroll button) -->
+    <path d="M15 6l-6 6 6 6" />
+  </svg>
+</a>
+
+</body>
+</html>
